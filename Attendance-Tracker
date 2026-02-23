@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Girls Attendance - Period Wise</title>
+    <style>
+        :root {
+            --dark-brown: #3e2723;
+            --medium-brown: #5d4037;
+            --light-brown: #d7ccc8;
+            --accent-brown: #8d6e63;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #fdfaf9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(62, 39, 35, 0.1);
+            width: 100%;
+            max-width: 600px;
+            border-top: 10px solid var(--dark-brown);
+        }
+
+        h2 {
+            color: var(--dark-brown);
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        .period-box {
+            background-color: var(--light-brown);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+
+        label {
+            font-weight: bold;
+            color: var(--dark-brown);
+        }
+
+        select {
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid var(--medium-brown);
+            background: white;
+            color: var(--dark-brown);
+            font-weight: bold;
+        }
+
+        .scroll-area {
+            max-height: 450px;
+            overflow-y: auto;
+            border: 1px solid var(--light-brown);
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            position: sticky;
+            top: 0;
+            background-color: var(--dark-brown);
+            color: white;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #f1eceb;
+        }
+
+        .status-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 90px;
+        }
+
+        .present { background-color: #4caf50; color: white; }
+        .absent { background-color: #e53935; color: white; }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            margin-top: 20px;
+            background-color: var(--medium-brown);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .submit-btn:hover { background-color: var(--dark-brown); }
+
+        /* Custom Scrollbar */
+        .scroll-area::-webkit-scrollbar { width: 6px; }
+        .scroll-area::-webkit-scrollbar-thumb { background: var(--accent-brown); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>☕ Attendance Tracker</h2>
+    <p style="text-align: center; color: #777; font-size: 14px; margin-bottom: 15px;">Girls Batch - 2026</p>
+
+    <div class="period-box">
+        <div>
+            <label>Select Period: </label>
+            <select id="periodSelect">
+                <option>Period 1</option>
+                <option>Period 2</option>
+                <option>Period 3</option>
+                <option>Period 4</option>
+                <option>Period 5</option>
+                <option>Period 6</option>
+                <option>Period 7</option>
+                <option>Period 8</option>
+            </select>
+        </div>
+        <div id="dateDisplay" style="font-weight: bold; color: var(--dark-brown);"></div>
+    </div>
+    
+    <div class="scroll-area">
+        <table>
+            <thead>
+                <tr>
+                    <th>Roll</th>
+                    <th>Name</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="attendanceBody">
+                </tbody>
+        </table>
+    </div>
+
+    <button class="submit-btn" onclick="submitAttendance()">Submit Attendance</button>
+</div>
+
+<script>
+    const girlsNames = [
+        "Aadhira", "Abinaya", "Akshaya", "Amudha", "Ananya", "Anitha", "Anu", "Archana", "Aruna", "Bavani",
+        "Deepa", "Dharshini", "Divya", "Gayathri", "Gomathi", "Harini", "Ishwarya", "Janani", "Jeevitha", "Kala",
+        "Kamali", "Kanimozhi", "Kavitha", "Keerthana", "Krithika", "Lakshmi", "Madhumitha", "Malathi", "Meena", "Mythili",
+        "Nandhini", "Nisha", "Nithya", "Pavithra", "Pooja", "Priyanka", "Ramya", "Rithika", "Roopa", "Sandhiya",
+        "Sangeetha", "Santhiya", "Saranya", "Shalini", "Sneha", "Sowmya", "Suganya", "Swetha", "Uma", "Yamini"
+    ];
+
+    // Load Date
+    document.getElementById('dateDisplay').innerText = new Date().toLocaleDateString();
+
+    const tableBody = document.getElementById('attendanceBody');
+
+    function loadNames() {
+        girlsNames.forEach((name, index) => {
+            const row = tableBody.insertRow();
+            row.innerHTML = `
+                <td>${index + 1}</td>
+                <td><strong>${name}</strong></td>
+                <td><button class="status-btn present" onclick="toggleStatus(this)">Present</button></td>
+            `;
+        });
+    }
+
+    function toggleStatus(btn) {
+        if (btn.innerText === "Present") {
+            btn.innerText = "Absent";
+            btn.classList.replace("present", "absent");
+        } else {
+            btn.innerText = "Present";
+            btn.classList.replace("absent", "present");
+        }
+    }
+
+    function submitAttendance() {
+        const period = document.getElementById('periodSelect').value;
+        alert("Success! " + period + " Attendance Submitted Successfully.");
+    }
+
+    window.onload = loadNames;
+</script>
+
+</body>
+</html>
